@@ -1,0 +1,1335 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HostelCare - Management Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Nunito:wght@400;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Success Modal for New Complaint-->
+    <div id="success-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-icon text-green flex justify-center mb-4"><i data-lucide="check-circle"
+                    style="width:48px; height:48px;"></i></div>
+            <h2 class="font-nunito">Complaint Raised Successfully</h2>
+            <p class="text-secondary">Your complaint ID is <strong id="modal-ticket-id"></strong></p>
+            <p class="text-secondary mb-4">Estimated resolution: <strong id="modal-eta"></strong></p>
+            <button class="btn btn-primary w-100" onclick="closeSuccessModal()">Go to My Complaints</button>
+        </div>
+    </div>
+
+
+
+    <!-- PAGE 1: LOGIN -->
+    <section id="page-login" class="page active">
+        <div class="login-split">
+            <div class="login-left">
+                <div class="login-branding">
+                    <h1 class="logo font-nunito">HostelCare</h1>
+                    <h2 class="font-nunito mt-8">Simplify campus life<br>with modern facility management.</h2>
+                    <p class="mt-4">"HostelCare transformed how we manage student complaints, reducing resolution times
+                        by over 40%."</p>
+                </div>
+            </div>
+            <div class="login-right">
+                <div class="login-form-container">
+                    <h2 class="font-nunito mb-6 text-primary-dark">Welcome back</h2>
+
+                    <div class="role-toggle mb-6">
+                        <button type="button" class="role-btn active" data-role="student">Student</button>
+                        <button type="button" class="role-btn" data-role="admin">Admin</button>
+                        <button type="button" class="role-btn" data-role="technician">Staff</button>
+                    </div>
+
+                    <form id="login-form">
+                        <div class="form-row">
+                            <div class="form-group flex-1">
+                                <label>State</label>
+                                <select id="login-state" required onchange="populateCities()">
+                                    <option value="" disabled selected>Select State...</option>
+                                </select>
+                            </div>
+                            <div class="form-group flex-1">
+                                <label>City</label>
+                                <select id="login-city" required onchange="populateInstitutions()" disabled>
+                                    <option value="" disabled selected>Select City...</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Institution</label>
+                            <select id="login-institution" required disabled onchange="handleInstitutionChange()">
+                                <option value="" disabled selected>Select Institution...</option>
+                            </select>
+                            <input type="text" id="login-institution-other" placeholder="Enter your institution name"
+                                class="hidden mt-2">
+                        </div>
+                        <div class="form-group student-only">
+                            <label>Student ID</label>
+                            <input type="text" id="login-id" required placeholder="e.g. STU0001">
+                        </div>
+                        <div class="form-group admin-only hidden">
+                            <label>Admin ID</label>
+                            <input type="text" id="login-emp-id" placeholder="e.g. ADM0001">
+                        </div>
+                        <div class="form-group tech-only hidden">
+                            <label>Staff ID</label>
+                            <input type="text" id="login-tech-id" placeholder="e.g. STA0001">
+                        </div>
+                        <div class="form-group">
+                            <label>Password</label>
+                            <input type="password" id="login-password" required placeholder="••••••••">
+                        </div>
+                        <div class="form-links mb-6">
+                            <a href="#" class="link-primary text-sm">Forgot password?</a>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100 btn-lg mb-6">Sign In</button>
+                        <div class="text-center text-sm text-muted student-only">
+                            New student? <a href="#" onclick="showPage('register'); return false;"
+                                class="font-bold text-primary hover-primary">Register here</a>
+                        </div>
+                    </form>
+
+                </div>
+                <div class="login-footer text-xs text-muted text-center mt-auto">
+                </div>
+            </div>
+    </section>
+
+    <!-- PAGE 1B: REGISTER -->
+    <section id="page-register" class="page">
+        <div class="login-split">
+            <div class="login-left">
+                <div class="login-branding">
+                    <h1 class="logo font-nunito">HostelCare</h1>
+                    <h2 class="font-nunito text-4xl font-bold mb-4 text-white mt-8">Join your community</h2>
+                    <p class="mt-4 text-lg mb-8">Register to raise complaints, track maintenance, and get
+                        updates directly from your warden.</p>
+                </div>
+            </div>
+
+            <div class="login-right">
+                <div class="login-form-container" style="max-width: 500px;">
+                    <h2 class="font-nunito text-2xl font-bold mb-2">Create an Account</h2>
+                    <p class="text-muted mb-6">Enter your details to register.</p>
+
+                    <div class="role-toggle mb-6">
+                        <button type="button" class="role-btn reg-role-btn active" data-role="student">Student</button>
+                        <button type="button" class="role-btn reg-role-btn" data-role="admin">Admin</button>
+                        <button type="button" class="role-btn reg-role-btn" data-role="technician">Staff</button>
+                    </div>
+
+                    <form id="register-form">
+                        <div class="form-row">
+                            <div class="form-group flex-1">
+                                <label>State</label>
+                                <select id="reg-state" required onchange="populateRegCities()">
+                                    <option value="" disabled selected>Select State...</option>
+                                </select>
+                            </div>
+                            <div class="form-group flex-1">
+                                <label>City</label>
+                                <select id="reg-city" required onchange="populateRegInstitutions()" disabled>
+                                    <option value="" disabled selected>Select City...</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Institution</label>
+                            <select id="reg-institution" required disabled onchange="handleRegInstitutionChange()">
+                                <option value="" disabled selected>Select Institution...</option>
+                            </select>
+                            <input type="text" id="reg-institution-other" placeholder="Enter your institution name"
+                                class="hidden mt-2">
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group flex-1">
+                                <label>Full Name</label>
+                                <input type="text" id="reg-name" required placeholder="e.g. Alex Sharma">
+                            </div>
+                            <div class="form-group flex-1 reg-student-only">
+                                <label>Student ID</label>
+                                <input type="text" id="reg-id" required placeholder="e.g. STU0001">
+                            </div>
+                            <div class="form-group flex-1 reg-admin-only hidden">
+                                <label>Admin ID</label>
+                                <input type="text" id="reg-emp-id" placeholder="e.g. ADM0001">
+                            </div>
+                            <div class="form-group flex-1 reg-tech-only hidden">
+                                <label>Staff ID</label>
+                                <input type="text" id="reg-tech-id" placeholder="e.g. STA0001">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Email Address</label>
+                            <input type="email" id="reg-email" required placeholder="e.g. alex@example.com">
+                        </div>
+
+                        <div class="form-row reg-student-only">
+                            <div class="form-group flex-1">
+                                <label>Hostel Block</label>
+                                <input type="text" id="reg-block" required placeholder="e.g. Block B">
+                            </div>
+                            <div class="form-group flex-1">
+                                <label>Room Number</label>
+                                <input type="text" id="reg-room" required placeholder="e.g. 205">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Password</label>
+                            <input type="password" id="reg-password" required placeholder="••••••••">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Profile Photo</label>
+                            <div class="file-upload-box flex flex-col items-center justify-center"
+                                onclick="document.getElementById('reg-photo').click()">
+                                <div class="icon text-primary mb-2 flex justify-center"><i data-lucide="camera"
+                                        style="width:32px; height:32px;"></i></div>
+                                <div class="text-sm font-semibold">Click to upload photo</div>
+                                <div class="text-xs text-muted mt-1">JPEG, PNG up to 2MB</div>
+                                <input type="file" id="reg-photo" style="display: none;" accept="image/*"
+                                    onchange="previewRegPhoto(event)">
+                            </div>
+                            <div id="reg-photo-preview"
+                                class="mt-2 hidden text-sm font-semibold flex items-center gap-2 text-primary"></div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100 btn-lg mb-4">Create Account</button>
+                        <div class="text-center text-sm text-muted">
+                            Already have an account? <a href="#" onclick="showPage('login'); return false;"
+                                class="font-bold text-primary hover-primary">Sign in here</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- MAIN APP LAYOUT (Hidden on Login) -->
+    <div id="app-layout" class="hidden">
+
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2 class="logo font-nunito text-primary">HostelCare</h2>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="#dashboard" class="nav-item" data-page="dashboard">
+                    <i data-lucide="layout-dashboard" class="w-5 h-5"></i> Dashboard
+                </a>
+                <a href="#raise" class="nav-item student-only-nav" data-page="raise">
+                    <i data-lucide="plus-circle" class="w-5 h-5"></i> Raise Complaint
+                </a>
+                <a href="#tracker" class="nav-item student-only-nav" data-page="tracker">
+                    <i data-lucide="clipboard-list" class="w-5 h-5"></i> My Complaints
+                </a>
+                <a href="#outpass" class="nav-item student-only-nav" data-page="outpass">
+                    <i data-lucide="calendar-range" class="w-5 h-5"></i> Digital Out-Pass
+                </a>
+                <a href="#mess" class="nav-item student-only-nav" data-page="mess">
+                    <i data-lucide="utensils" class="w-5 h-5"></i> Mess Menu
+                </a>
+                <a href="#cleaning" class="nav-item student-only-nav" data-page="cleaning">
+                    <i data-lucide="sparkles" class="w-5 h-5"></i> Room Cleaning
+                </a>
+                <a href="#visitors" class="nav-item student-only-nav hidden" data-page="visitors">
+                    <i data-lucide="users" class="w-5 h-5"></i> Visitors
+                </a>
+                <a href="#admin" class="nav-item admin-only-nav hidden" data-page="admin">
+                    <i data-lucide="settings" class="w-5 h-5"></i> Warden Panel
+                </a>
+                <a href="#admin-outpass" class="nav-item admin-only-nav hidden" data-page="admin-outpass">
+                    <i data-lucide="file-check-2" class="w-5 h-5"></i> Out-Pass Approvals
+                </a>
+                <a href="#room-alloc" class="nav-item admin-only-nav hidden" data-page="room-alloc">
+                    <i data-lucide="bed-double" class="w-5 h-5"></i> Room Allocation
+                </a>
+                <a href="#inventory" class="nav-item admin-only-nav hidden" data-page="inventory">
+                    <i data-lucide="package" class="w-5 h-5"></i> Inventory
+                </a>
+                <a href="#technician" class="nav-item tech-only-nav hidden" data-page="technician">
+                    <i data-lucide="wrench" class="w-5 h-5"></i> Staff Portal
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <button id="btn-logout" class="btn btn-outline w-100 btn-sm flex items-center justify-center gap-2">
+                    <i data-lucide="log-out" class="w-4 h-4"></i> Logout
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <div class="main-wrapper">
+
+            <!-- Top Navbar -->
+            <header class="top-navbar">
+                <div class="navbar-left">
+                    <span class="institution-badge font-semibold" id="nav-institution">Manipal University</span>
+                </div>
+                <div class="navbar-right relative">
+                    <div class="icon-btn flex items-center gap-1" onclick="openDbConfigModal()" title="Database Settings" style="margin-right: 0.25rem;">
+                        <i data-lucide="database" class="w-5 h-5"></i>
+                        <span id="db-status-badge" class="text-xs px-2 py-0.5 rounded bg-gray-200 text-secondary" style="font-weight: 600; font-size: 10px;">Local</span>
+                    </div>
+                    <div class="icon-btn" onclick="toggleTheme()" title="Toggle Dark Mode">
+                        <i data-lucide="moon" id="theme-icon" class="w-5 h-5"></i>
+                    </div>
+                    <div class="icon-btn relative" onclick="toggleNotifications()">
+                        <i data-lucide="bell" class="w-5 h-5"></i>
+                        <span id="notif-badge"
+                            class="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center hidden">0</span>
+                    </div>
+                    <!-- Notifications Dropdown -->
+                    <div id="notif-dropdown"
+                        class="hidden absolute top-12 right-10 w-80 bg-white border rounded-lg shadow-lg z-50 overflow-hidden">
+                        <div class="p-3 border-b bg-gray-50 font-bold text-sm">Notifications</div>
+                        <div id="notif-list" class="max-h-64 overflow-y-auto">
+                            <!-- JS populated -->
+                        </div>
+                    </div>
+
+                    <div class="user-pill">
+                        <div class="avatar" id="nav-avatar">S</div>
+                        <span class="user-name font-semibold" id="nav-user-name">Student</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Announcement Banner -->
+            <div id="announcement-banner" class="announcement-banner hidden">
+                <div class="banner-content flex items-center gap-2">
+                    <i data-lucide="megaphone" class="w-4 h-4"></i> <span id="banner-text">Warden Announcement: Water
+                        supply will be cut
+                        from 2 PM to 4 PM today.</span>
+                </div>
+            </div>
+
+            <main class="content-area">
+
+                <!-- PAGE 2: DASHBOARD -->
+                <section id="page-dashboard" class="page">
+                    <div class="greeting-bar mb-6">
+                        <div>
+                            <h2 class="font-nunito text-xl font-bold">Welcome back, <span id="dash-name">Student</span>
+                            </h2>
+                            <p class="text-secondary text-sm mt-1" id="dash-room-info">Room B-205 • Block B</p>
+                        </div>
+                        <div class="date-display text-sm text-secondary font-semibold" id="dash-date">Monday, Oct 25
+                        </div>
+                    </div>
+
+                    <div class="metrics-row mb-6">
+                        <div class="metric-card card">
+                            <div class="metric-icon bg-indigo-light text-indigo"><i data-lucide="bar-chart-2"></i></div>
+                            <div class="metric-data">
+                                <div class="metric-value font-nunito" id="metric-total">0</div>
+                                <div class="metric-label text-sm text-secondary">Total Raised</div>
+                            </div>
+                        </div>
+                        <div class="metric-card card">
+                            <div class="metric-icon bg-yellow-light text-yellow"><i data-lucide="clock"></i></div>
+                            <div class="metric-data">
+                                <div class="metric-value font-nunito" id="metric-pending">0</div>
+                                <div class="metric-label text-sm text-secondary">Pending</div>
+                            </div>
+                        </div>
+                        <div class="metric-card card">
+                            <div class="metric-icon bg-blue-light text-blue"><i data-lucide="settings-2"></i></div>
+                            <div class="metric-data">
+                                <div class="metric-value font-nunito" id="metric-progress">0</div>
+                                <div class="metric-label text-sm text-secondary">In Progress</div>
+                            </div>
+                        </div>
+                        <div class="metric-card card">
+                            <div class="metric-icon bg-green-light text-green"><i data-lucide="check-circle-2"></i>
+                            </div>
+                            <div class="metric-data">
+                                <div class="metric-value font-nunito" id="metric-resolved">0</div>
+                                <div class="metric-label text-sm text-secondary">Resolved</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-grid">
+                        <div class="dashboard-left">
+                            <div class="card p-6 h-100">
+                                <div class="flex-between mb-4">
+                                    <h3 class="font-nunito font-bold text-lg">Recent Activity</h3>
+                                    <button class="btn btn-outline btn-sm" onclick="navigate('tracker')">View
+                                        All</button>
+                                </div>
+                                <div class="timeline" id="dash-timeline">
+                                    <!-- JS populated -->
+                                </div>
+                            </div>
+                            <div class="card p-6 mt-6">
+                                <h3 class="font-nunito font-bold text-lg mb-4 flex items-center gap-2">
+                                    <i data-lucide="pin" class="text-red-500 w-5 h-5"></i> Digital Notice Board & Polls
+                                </h3>
+                                <div class="bg-yellow-50 border border-yellow-200 p-4 rounded-lg mb-4">
+                                    <div class="flex-between mb-2">
+                                        <span class="font-bold text-yellow-800 text-sm">Warden Circular #402</span>
+                                        <span class="text-xs text-yellow-600">Today, 9:00 AM</span>
+                                    </div>
+                                    <p class="text-sm text-yellow-900 mb-3">Hostel gates will close at 10:30 PM sharp tonight due to university event.</p>
+                                    <button class="btn btn-outline btn-sm bg-white" onclick="this.innerHTML='<i data-lucide=\'check\'></i> Acknowledged'; this.classList.add('text-green-600');">Acknowledge</button>
+                                </div>
+                                <div class="bg-indigo-50 border border-indigo-200 p-4 rounded-lg">
+                                    <div class="flex-between mb-2">
+                                        <span class="font-bold text-indigo-800 text-sm">Weekly Poll 📊</span>
+                                        <span class="text-xs text-indigo-600">Closes in 2 days</span>
+                                    </div>
+                                    <p class="text-sm text-indigo-900 mb-3">What should be added to the Sunday Dinner special?</p>
+                                    <div class="flex flex-col gap-2">
+                                        <button class="btn btn-outline btn-sm bg-white justify-start" onclick="showToast('Vote cast successfully!', 'success')">A) Chicken Biryani / Veg Biryani</button>
+                                        <button class="btn btn-outline btn-sm bg-white justify-start" onclick="showToast('Vote cast successfully!', 'success')">B) Butter Naan & Shahi Paneer</button>
+                                        <button class="btn btn-outline btn-sm bg-white justify-start" onclick="showToast('Vote cast successfully!', 'success')">C) Chole Bhature</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="dashboard-right">
+                            <div class="card p-6 mb-6">
+                                <h3 class="font-nunito font-bold text-lg mb-4">Complaints Breakdown</h3>
+                                <div class="chart-container"
+                                    style="position: relative; height:200px; display: flex; justify-content: center; align-items: center;">
+                                    <canvas id="donut-chart"></canvas>
+                                    <div id="donut-empty" class="text-sm text-muted"
+                                        style="position:absolute; display:none;">No data yet</div>
+                                </div>
+                            </div>
+                            <div class="card p-6 student-only-section">
+                                <h3 class="font-nunito font-bold text-lg mb-4">Quick Actions</h3>
+                                <div class="quick-action-cards">
+                                    <div class="quick-action-card" onclick="navigate('raise')">
+                                        <div class="icon"><i data-lucide="plus-circle" class="text-primary"></i></div>
+                                        <div class="font-semibold text-sm">Raise Complaint</div>
+                                    </div>
+                                    <div class="quick-action-card" onclick="navigate('tracker')">
+                                        <div class="icon"><i data-lucide="clipboard-list" class="text-primary"></i>
+                                        </div>
+                                        <div class="font-semibold text-sm">Track Status</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- PAGE 3: RAISE COMPLAINT -->
+                <section id="page-raise" class="page student-only-section">
+                    <div class="flex-between mb-6">
+                        <div>
+                            <h2 class="font-nunito font-bold text-2xl">Raise a Complaint</h2>
+                            <p class="text-secondary mt-1">Submit a new maintenance request for your room or block.</p>
+                        </div>
+                    </div>
+
+                    <div class="raise-grid">
+                        <div class="raise-form-col card p-6">
+                            <form id="raise-form">
+
+                                <div class="form-row">
+                                    <div class="form-group flex-1">
+                                        <label>Category</label>
+                                        <select id="raise-category" required onchange="updatePreview()">
+                                            <option value="" disabled selected>Select category...</option>
+                                            <option value="Electrical">Electrical</option>
+                                            <option value="Plumbing">Plumbing</option>
+                                            <option value="Carpentry">Carpentry</option>
+                                            <option value="Cleaning">Cleaning</option>
+                                            <option value="Internet">Internet</option>
+                                            <option value="Other">Other</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group flex-1">
+                                        <label>Sub-category</label>
+                                        <input type="text" id="raise-sub" placeholder="e.g. AC not cooling"
+                                            oninput="updatePreview()">
+                                    </div>
+                                </div>
+
+                                <div class="form-row">
+                                    <div class="form-group flex-1">
+                                        <label>Room Number</label>
+                                        <input type="text" id="raise-room" readonly class="bg-gray-50">
+                                    </div>
+                                    <div class="form-group flex-1">
+                                        <label>Block / Wing</label>
+                                        <input type="text" id="raise-block" readonly class="bg-gray-50">
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label>Urgency Level</label>
+                                    <div class="radio-pills">
+                                        <label class="radio-pill">
+                                            <input type="radio" name="urgency" value="Low" checked
+                                                onchange="updatePreview()">
+                                            <span class="pill-label low">Low</span>
+                                        </label>
+                                        <label class="radio-pill">
+                                            <input type="radio" name="urgency" value="Medium"
+                                                onchange="updatePreview()">
+                                            <span class="pill-label medium">Medium</span>
+                                        </label>
+                                        <label class="radio-pill">
+                                            <input type="radio" name="urgency" value="High" onchange="updatePreview()">
+                                            <span class="pill-label high">High</span>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label>Description</label>
+                                    <textarea id="raise-desc" rows="4" required
+                                        placeholder="Please describe the issue in detail..."
+                                        oninput="updatePreview()"></textarea>
+                                </div>
+
+                                <div class="form-group">
+                                    <label>Preferred Resolution Time</label>
+                                    <select id="raise-time">
+                                        <option value="Anytime">Anytime</option>
+                                        <option value="Morning (9 AM - 12 PM)">Morning (9 AM - 12 PM)</option>
+                                        <option value="Afternoon (1 PM - 4 PM)">Afternoon (1 PM - 4 PM)</option>
+                                        <option value="Evening (5 PM - 7 PM)">Evening (5 PM - 7 PM)</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-group mb-6">
+                                    <label>Photo Evidence (Optional)</label>
+                                    <div class="upload-area flex flex-col items-center justify-center"
+                                        onclick="document.getElementById('raise-photo').click()">
+                                        <div class="mb-2 text-primary"><i data-lucide="image-plus"
+                                                style="width:32px; height:32px;"></i></div>
+                                        <div class="font-semibold text-sm">Click to upload or drag and drop</div>
+                                        <div class="text-xs text-muted mt-1">SVG, PNG, JPG or GIF (max. 800x400px)</div>
+                                        <input type="file" id="raise-photo" hidden accept="image/*">
+                                    </div>
+                                </div>
+
+                                <div class="flex justify-end gap-4">
+                                    <button type="button" class="btn btn-outline"
+                                        onclick="document.getElementById('raise-form').reset(); updatePreview();">Reset</button>
+                                    <button type="submit" class="btn btn-primary">Submit Complaint</button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <div class="raise-preview-col">
+                            <div class="card p-6 sticky-top" style="top: 80px;">
+                                <h3 class="font-nunito font-bold text-lg mb-4">Complaint Preview</h3>
+                                <div class="preview-box">
+                                    <div class="preview-header mb-4 pb-4 border-b">
+                                        <span class="badge badge-pending">Preview Mode</span>
+                                        <div class="font-bold text-lg mt-2" id="prev-category">Select Category</div>
+                                        <div class="text-sm text-secondary" id="prev-sub">Sub-category</div>
+                                    </div>
+                                    <div class="preview-body text-sm space-y-3">
+                                        <div class="flex-between">
+                                            <span class="text-secondary">Location:</span>
+                                            <span class="font-semibold" id="prev-location">-</span>
+                                        </div>
+                                        <div class="flex-between">
+                                            <span class="text-secondary">Urgency:</span>
+                                            <span class="font-semibold" id="prev-urgency">Low</span>
+                                        </div>
+                                        <div>
+                                            <span class="text-secondary block mb-1">Description:</span>
+                                            <p class="text-sm bg-gray-50 p-2 rounded" id="prev-desc">...</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="info-box bg-blue-50 text-blue-dark text-sm p-4 rounded-lg mt-6 flex gap-3">
+                                    <i data-lucide="info" class="w-5 h-5 flex-shrink-0 text-blue"></i>
+                                    <div>
+                                        <strong>SLA Note:</strong> High urgency complaints are addressed within 2-4
+                                        hours.
+                                        Regular complaints within 24-48 hours.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- PAGE 4: TRACKER -->
+                <section id="page-tracker" class="page">
+                    <div class="flex-between mb-6">
+                        <div>
+                            <h2 class="font-nunito font-bold text-2xl">My Complaints</h2>
+                            <p class="text-secondary mt-1">Track and manage your maintenance requests.</p>
+                        </div>
+                        <button class="btn btn-outline btn-sm flex items-center gap-2" onclick="exportStudentCSV()"><i
+                                data-lucide="download" class="w-4 h-4"></i>
+                            Export CSV</button>
+                    </div>
+
+                    <div class="card">
+                        <!-- Tabs -->
+                        <div class="tabs-container border-b">
+                            <button class="tab-btn active" data-filter="All">All <span class="tab-badge"
+                                    id="badge-all">0</span></button>
+                            <button class="tab-btn" data-filter="Pending">Pending <span class="tab-badge"
+                                    id="badge-pending">0</span></button>
+                            <button class="tab-btn" data-filter="In Progress">In Progress <span class="tab-badge"
+                                    id="badge-progress">0</span></button>
+                            <button class="tab-btn" data-filter="Resolved">Resolved <span class="tab-badge"
+                                    id="badge-resolved">0</span></button>
+                            <button class="tab-btn" data-filter="Closed">Closed <span class="tab-badge"
+                                    id="badge-closed">0</span></button>
+                        </div>
+
+                        <!-- Filters -->
+                        <div class="filters-bar p-4 border-b flex-between bg-gray-50">
+                            <div class="search-box">
+                                <span class="icon text-muted"><i data-lucide="search" class="w-4 h-4"></i></span>
+                                <input type="text" id="track-search" placeholder="Search Complaint ID or keyword..."
+                                    oninput="renderTracker()">
+                            </div>
+                            <div class="flex gap-4">
+                                <select id="track-category" class="filter-select" onchange="renderTracker()">
+                                    <option value="All">All Categories</option>
+                                    <option value="Electrical">Electrical</option>
+                                    <option value="Plumbing">Plumbing</option>
+                                    <option value="Carpentry">Carpentry</option>
+                                    <option value="Cleaning">Cleaning</option>
+                                    <option value="Internet">Internet</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                                <select id="track-urgency" class="filter-select" onchange="renderTracker()">
+                                    <option value="All">All Urgency</option>
+                                    <option value="Low">Low</option>
+                                    <option value="Medium">Medium</option>
+                                    <option value="High">High</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Table -->
+                        <div class="table-responsive">
+                            <table class="data-table w-100" id="tracker-table">
+                                <thead>
+                                    <tr>
+                                        <th>Ticket ID</th>
+                                        <th>Category</th>
+                                        <th>Description</th>
+                                        <th>Room</th>
+                                        <th>Urgency</th>
+                                        <th>Raised On</th>
+                                        <th>Status</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tracker-tbody">
+                                    <!-- JS Populated -->
+                                </tbody>
+                            </table>
+
+                            <!-- Empty State -->
+                            <div id="tracker-empty"
+                                class="empty-state p-12 text-center hidden flex flex-col items-center justify-center">
+                                <div class="mb-4 text-muted"><i data-lucide="inbox"
+                                        style="width:48px; height:48px;"></i></div>
+                                <h3 class="font-nunito font-bold text-lg mb-2">No complaints found</h3>
+                                <p class="text-secondary text-sm">You haven't raised any complaints matching these
+                                    filters.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- PAGE 5: ADMIN / WARDEN PANEL -->
+                <section id="page-admin" class="page">
+                    <div class="flex-between mb-6">
+                        <div>
+                            <h2 class="font-nunito font-bold text-2xl">Warden Dashboard</h2>
+                            <p class="text-secondary mt-1">Manage institutional maintenance requests and announcements.
+                            </p>
+                        </div>
+                        <button class="btn btn-outline btn-sm flex items-center gap-2" onclick="exportAdminCSV()"><i
+                                data-lucide="download" class="w-4 h-4"></i>
+                            Export Full Log (CSV)</button>
+                    </div>
+
+                    <div class="metrics-row mb-6">
+                        <div class="metric-card card">
+                            <div class="metric-data">
+                                <div class="metric-value font-nunito" id="admin-total-open">0</div>
+                                <div class="metric-label text-sm text-secondary">Total Open Complaints</div>
+                            </div>
+                        </div>
+                        <div class="metric-card card">
+                            <div class="metric-data">
+                                <div class="metric-value font-nunito" id="admin-resolved-today">0</div>
+                                <div class="metric-label text-sm text-secondary">Resolved Today</div>
+                            </div>
+                        </div>
+                        <div class="metric-card card">
+                            <div class="metric-data">
+                                <div class="metric-value font-nunito" id="admin-avg-time">24h</div>
+                                <div class="metric-label text-sm text-secondary">Avg. Resolution Time</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Admin Table -->
+                    <div class="card mb-8">
+                        <div class="p-4 border-b flex-between">
+                            <h3 class="font-nunito font-bold text-lg">All Complaints</h3>
+                            <div class="flex items-center gap-3">
+                                <div class="search-box">
+                                    <span class="icon text-muted"><i data-lucide="search" class="w-4 h-4"></i></span>
+                                    <input type="text" id="admin-search" placeholder="Search student or ID..."
+                                        oninput="renderAdmin()">
+                                </div>
+                                <button class="btn btn-outline btn-sm flex items-center gap-2"
+                                    onclick="exportData('complaints')">
+                                    <i data-lucide="download" class="w-4 h-4"></i> Export CSV
+                                </button>
+                            </div>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="data-table w-100">
+                                <thead>
+                                    <tr>
+                                        <th>Ticket ID</th>
+                                        <th>Student / Room</th>
+                                        <th>Category</th>
+                                        <th>Urgency</th>
+                                        <th>Status</th>
+                                        <th>Assigned To</th>
+                                        <th>Warden Comment</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-tbody">
+                                    <!-- JS populated -->
+                                </tbody>
+                            </table>
+                            <div id="admin-empty"
+                                class="empty-state p-8 text-center hidden flex flex-col items-center justify-center">
+                                <div class="mb-2 text-muted"><i data-lucide="inbox"
+                                        style="width:36px; height:36px;"></i></div>
+                                <h3 class="font-nunito font-bold text-lg mb-1">No Complaints</h3>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-grid">
+                        <div class="dashboard-left">
+                            <div class="card p-6 h-100">
+                                <h3 class="font-nunito font-bold text-lg mb-4">Post Announcement</h3>
+                                <textarea id="notice-text" rows="3" class="w-100 p-3 border rounded-lg mb-4"
+                                    placeholder="Write a notice to display on all student dashboards..."></textarea>
+                                <div class="flex justify-end gap-3">
+                                    <button class="btn btn-outline" onclick="clearNotice()">Clear Current</button>
+                                    <button class="btn btn-primary" onclick="postNotice()">Publish Notice</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="dashboard-right">
+                            <div class="card p-6">
+                                <h3 class="font-nunito font-bold text-lg mb-4">Tickets by Category (This Month)</h3>
+                                <div class="chart-container" style="position: relative; height:200px;">
+                                    <canvas id="admin-bar-chart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Roster -->
+                    <div class="card mt-8">
+                        <div class="p-4 border-b flex-between">
+                            <h3 class="font-nunito font-bold text-lg">User Directory (Roster)</h3>
+                            <div class="flex items-center gap-3">
+                                <button class="btn btn-outline btn-sm flex items-center gap-2"
+                                    onclick="exportData('users')">
+                                    <i data-lucide="download" class="w-4 h-4"></i> Export CSV
+                                </button>
+                                <button class="btn btn-primary btn-sm flex items-center gap-2"
+                                    onclick="openAddUserModal()">
+                                    <i data-lucide="user-plus" class="w-4 h-4"></i> Add User
+                                </button>
+                            </div>
+                        </div>
+                        <!-- Students -->
+                        <div
+                            class="p-3 bg-gray-50 border-b font-semibold text-secondary text-sm uppercase tracking-wider">
+                            Registered Students</div>
+                        <div class="table-responsive">
+                            <table class="data-table w-100">
+                                <thead>
+                                    <tr>
+                                        <th>Room</th>
+                                        <th>Name</th>
+                                        <th>Student ID</th>
+                                        <th>Total Complaints</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="roster-students"></tbody>
+                            </table>
+                        </div>
+
+                        <!-- Staff -->
+                        <div
+                            class="p-3 bg-gray-50 border-b border-t font-semibold text-secondary text-sm uppercase tracking-wider">
+                            Maintenance Staff</div>
+                        <div class="table-responsive">
+                            <table class="data-table w-100">
+                                <thead>
+                                    <tr>
+                                        <th>Staff ID</th>
+                                        <th>Name</th>
+                                        <th>Resolved Complaints</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="roster-staff"></tbody>
+                            </table>
+                        </div>
+
+                        <!-- Admins -->
+                        <div
+                            class="p-3 bg-gray-50 border-b border-t font-semibold text-secondary text-sm uppercase tracking-wider">
+                            Wardens & Admins</div>
+                        <div class="table-responsive">
+                            <table class="data-table w-100">
+                                <thead>
+                                    <tr>
+                                        <th>Emp ID</th>
+                                        <th>Name</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="roster-admins"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- PAGE 8: OUT-PASS (STUDENT ONLY) -->
+                <section id="page-outpass" class="page student-only-section hidden">
+                    <div class="mb-6 flex-between">
+                        <div>
+                            <h2 class="font-nunito font-bold text-2xl">Digital Out-Pass</h2>
+                            <p class="text-secondary mt-1">Request a leave of absence or view your history.</p>
+                        </div>
+                        <button class="btn btn-primary btn-sm flex items-center gap-2"
+                            onclick="document.getElementById('outpass-form-card').classList.toggle('hidden')">
+                            <i data-lucide="plus" class="w-4 h-4"></i> New Request
+                        </button>
+                    </div>
+
+                    <div id="outpass-form-card" class="card bg-white p-6 mb-6 hidden">
+                        <h3 class="font-nunito font-bold text-lg mb-4">Request Out-Pass</h3>
+                        <form id="outpass-form">
+                            <div class="form-row">
+                                <div class="form-group flex-1">
+                                    <label>Departure Date</label>
+                                    <input type="date" id="outpass-start" required>
+                                </div>
+                                <div class="form-group flex-1">
+                                    <label>Return Date</label>
+                                    <input type="date" id="outpass-end" required>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>Reason for Leave</label>
+                                <input type="text" id="outpass-reason" required
+                                    placeholder="e.g. Going home for the weekend">
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100">Submit Request</button>
+                        </form>
+                    </div>
+
+                    <div class="card bg-white w-100">
+                        <div class="table-responsive">
+                            <table class="data-table w-100">
+                                <thead>
+                                    <tr>
+                                        <th>Request ID</th>
+                                        <th>Dates</th>
+                                        <th>Reason</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="outpass-tbody">
+                                    <!-- JS populated -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- PAGE 9: ADMIN OUT-PASS APPROVALS -->
+                <section id="page-admin-outpass" class="page admin-only-section hidden">
+                    <div class="mb-6">
+                        <h2 class="font-nunito font-bold text-2xl">Out-Pass Approvals</h2>
+                        <p class="text-secondary mt-1">Review and approve student leave requests.</p>
+                    </div>
+                    <div class="card bg-white w-100">
+                        <div class="table-responsive">
+                            <table class="data-table w-100">
+                                <thead>
+                                    <tr>
+                                        <th>Student</th>
+                                        <th>Dates</th>
+                                        <th>Reason</th>
+                                        <th>Status</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-outpass-tbody">
+                                    <!-- JS populated -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- PAGE 6: INVENTORY (ADMIN ONLY) -->
+                <section id="page-inventory" class="page admin-only-section hidden">
+                    <div class="mb-6 flex-between">
+                        <div>
+                            <h2 class="font-nunito font-bold text-2xl">Inventory Management</h2>
+                            <p class="text-secondary mt-1">Track and manage maintenance supplies.</p>
+                        </div>
+                        <button class="btn btn-primary btn-sm flex items-center gap-2" onclick="addInventoryItem()">
+                            <i data-lucide="plus" class="w-4 h-4"></i> Add Item
+                        </button>
+                    </div>
+                    <div class="card bg-white w-100">
+                        <div class="table-responsive">
+                            <table class="data-table w-100">
+                                <thead>
+                                    <tr>
+                                        <th>Item Name</th>
+                                        <th>Category</th>
+                                        <th>Current Stock</th>
+                                        <th>Status</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="inventory-tbody">
+                                    <!-- JS populated -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- PAGE 7: TECHNICIAN PORTAL -->
+                <section id="page-technician" class="page tech-only-section hidden">
+                    <div class="mb-6 flex-between">
+                        <div>
+                            <h2 class="font-nunito font-bold text-2xl">Staff Dashboard</h2>
+                            <p class="text-secondary mt-1">View and manage your assigned tasks.</p>
+                        </div>
+                        <button class="btn btn-outline btn-sm flex items-center gap-2" onclick="openAddUserModal()">
+                            <i data-lucide="user-plus" class="w-4 h-4"></i> Register Staff
+                        </button>
+                    </div>
+
+                    <div class="metrics-row mb-6">
+                        <div class="metric-card card">
+                            <div class="metric-icon bg-blue-light text-blue"><i data-lucide="list-todo"></i></div>
+                            <div class="metric-data">
+                                <div class="metric-value font-nunito" id="tech-assigned">0</div>
+                                <div class="metric-label text-sm text-secondary">Assigned Tasks</div>
+                            </div>
+                        </div>
+                        <div class="metric-card card">
+                            <div class="metric-icon bg-green-light text-green"><i data-lucide="check-circle"></i></div>
+                            <div class="metric-data">
+                                <div class="metric-value font-nunito" id="tech-resolved">0</div>
+                                <div class="metric-label text-sm text-secondary">Resolved Today</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card bg-white w-100 p-4">
+                        <h3 class="font-nunito font-bold text-lg mb-4">My Tasks</h3>
+                        <div id="tech-tasks-container" class="flex flex-col gap-4">
+                            <!-- JS populated -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- PAGE 10: MESS MENU (STUDENT ONLY) -->
+                <section id="page-mess" class="page student-only-section hidden">
+                    <div class="mb-6">
+                        <h2 class="font-nunito font-bold text-2xl">Today's Mess Menu</h2>
+                        <p class="text-secondary mt-1">Check today's meals and provide your feedback.</p>
+                    </div>
+                    <div class="dashboard-grid">
+                        <div id="mess-menu-container" class="flex flex-col gap-4">
+                            <!-- JS populated -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- PAGE 11: ROOM CLEANING SCHEDULER (STUDENT ONLY) -->
+                <section id="page-cleaning" class="page student-only-section hidden">
+                    <div class="mb-6 flex-between">
+                        <div>
+                            <h2 class="font-nunito font-bold text-2xl">Room Cleaning Scheduler</h2>
+                            <p class="text-secondary mt-1">Book a time slot for room cleaning.</p>
+                        </div>
+                        <button class="btn btn-primary btn-sm flex items-center gap-2"
+                            onclick="document.getElementById('cleaning-form-card').classList.toggle('hidden')">
+                            <i data-lucide="calendar-plus" class="w-4 h-4"></i> Book Slot
+                        </button>
+                    </div>
+
+                    <div id="cleaning-form-card" class="card bg-white p-6 mb-6 hidden">
+                        <h3 class="font-nunito font-bold text-lg mb-4">Book Cleaning Slot</h3>
+                        <form id="cleaning-form">
+                            <div class="form-row">
+                                <div class="form-group flex-1">
+                                    <label>Preferred Date</label>
+                                    <input type="date" id="clean-date" required>
+                                </div>
+                                <div class="form-group flex-1">
+                                    <label>Preferred Time</label>
+                                    <select id="clean-time" required>
+                                        <option value="09:00 AM">09:00 AM - 10:00 AM</option>
+                                        <option value="11:00 AM">11:00 AM - 12:00 PM</option>
+                                        <option value="02:00 PM">02:00 PM - 03:00 PM</option>
+                                        <option value="04:00 PM">04:00 PM - 05:00 PM</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>Special Instructions (Optional)</label>
+                                <input type="text" id="clean-notes" placeholder="e.g. Please clean the window blinds">
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100">Schedule Cleaning</button>
+                        </form>
+                    </div>
+
+                    <div class="card bg-white w-100">
+                        <div class="table-responsive">
+                            <table class="data-table w-100">
+                                <thead>
+                                    <tr>
+                                        <th>Booking ID</th>
+                                        <th>Date & Time</th>
+                                        <th>Notes</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="cleaning-tbody">
+                                    <!-- JS populated -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- PAGE 13: VISITOR MANAGEMENT (STUDENT ONLY) -->
+                <section id="page-visitors" class="page student-only-section hidden">
+                    <div class="mb-6 flex-between">
+                        <div>
+                            <h2 class="font-nunito font-bold text-2xl">Visitor Management</h2>
+                            <p class="text-secondary mt-1">Pre-register your guests for seamless entry.</p>
+                        </div>
+                        <button class="btn btn-primary btn-sm flex items-center gap-2" onclick="openVisitorModal()">
+                            <i data-lucide="user-plus" class="w-4 h-4"></i> Add Visitor
+                        </button>
+                    </div>
+                    <div id="visitor-list" class="grid gap-6" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));">
+                        <!-- Dynamic visitor passes will go here -->
+                    </div>
+                </section>
+
+                <!-- PAGE 16: ROOM ALLOCATION (ADMIN ONLY) -->
+                <section id="page-room-alloc" class="page admin-only-section hidden">
+                    <div class="mb-6">
+                        <h2 class="font-nunito font-bold text-2xl">Room Allocation</h2>
+                        <p class="text-secondary mt-1">Manage hostel blocks and student room assignments.</p>
+                    </div>
+                    <div class="card bg-white p-6 text-center">
+                        <i data-lucide="map" class="w-16 h-16 text-indigo opacity-50 mx-auto mb-4"></i>
+                        <h3 class="font-bold text-lg">Interactive Room Map (Coming Soon)</h3>
+                        <p class="text-secondary mb-4">A visual map to drag-and-drop students into rooms is being implemented.</p>
+                        <button class="btn btn-outline" onclick="showToast('Room auto-allocation triggered.', 'success')">Auto-Allocate Pending</button>
+                    </div>
+                </section>
+
+                <!-- App Footer -->
+                <footer class="app-footer">
+                    <div class="flex-between text-sm text-muted footer-content">
+                        <div>&copy; 2026 HostelCare Management System. All rights reserved.</div>
+                        <div class="footer-links flex gap-4">
+                            <a href="#" class="text-muted link-hover">Privacy Policy</a>
+                            <a href="#" class="text-muted link-hover">Terms of Service</a>
+                            <a href="#" class="text-muted link-hover">Support</a>
+                        </div>
+                    </div>
+                </footer>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- Modals -->
+
+
+    <!-- Add User Modal -->
+    <div id="add-user-modal" class="modal hidden">
+        <div class="modal-content relative" style="max-width: 500px;">
+            <button class="absolute top-4 right-4 text-muted hover-primary" onclick="closeAddUserModal()"><i
+                    data-lucide="x" class="w-5 h-5"></i></button>
+            <h2 class="font-nunito font-bold text-xl mb-4">Register New User</h2>
+
+            <div class="role-toggle mb-6">
+                <button type="button" class="role-btn add-role-btn active" data-role="student"
+                    onclick="setAddUserRole('student')">Student</button>
+                <button type="button" class="role-btn add-role-btn" data-role="admin"
+                    onclick="setAddUserRole('admin')">Admin</button>
+                <button type="button" class="role-btn add-role-btn" data-role="technician"
+                    onclick="setAddUserRole('technician')">Staff</button>
+            </div>
+
+            <form id="add-user-form">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="add-name" required placeholder="e.g. John Doe">
+                </div>
+
+                <div class="form-group add-student-only">
+                    <label>Student ID</label>
+                    <input type="text" id="add-id-student" required placeholder="e.g. STU12345">
+                </div>
+                <div class="form-group add-admin-only hidden">
+                    <label>Employee ID</label>
+                    <input type="text" id="add-id-admin" placeholder="e.g. EMP98765">
+                </div>
+                <div class="form-group add-tech-only hidden">
+                    <label>Staff ID</label>
+                    <input type="text" id="add-id-tech" placeholder="e.g. TECH123">
+                </div>
+
+                <div class="form-row add-student-only">
+                    <div class="form-group flex-1">
+                        <label>Hostel Block</label>
+                        <input type="text" id="add-block" required placeholder="e.g. Block B">
+                    </div>
+                    <div class="form-group flex-1">
+                        <label>Room Number</label>
+                        <input type="text" id="add-room" required placeholder="e.g. 205">
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100">Create Account</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Inventory Item Modal -->
+    <div id="add-inventory-modal" class="modal hidden">
+        <div class="modal-content relative" style="max-width: 500px;">
+            <button class="absolute top-4 right-4 text-muted hover-primary" onclick="closeAddInventoryModal()"><i
+                    data-lucide="x" class="w-5 h-5"></i></button>
+            <h2 class="font-nunito font-bold text-xl mb-4">Add Inventory Item</h2>
+            <form id="add-inventory-form">
+                <div class="form-group">
+                    <label>Item Name</label>
+                    <input type="text" id="add-inv-name" required placeholder="e.g. LED Bulbs">
+                </div>
+                <div class="form-row">
+                    <div class="form-group flex-1">
+                        <label>Category</label>
+                        <select id="add-inv-category" required>
+                            <option value="" disabled selected>Select Category...</option>
+                            <option value="Electrical">Electrical</option>
+                            <option value="Plumbing">Plumbing</option>
+                            <option value="Carpentry">Carpentry</option>
+                            <option value="Cleaning">Cleaning</option>
+                            <option value="Internet">Internet</option>
+                            <option value="Misc">Misc</option>
+                        </select>
+                    </div>
+                    <div class="form-group flex-1">
+                        <label>Initial Stock</label>
+                        <input type="number" id="add-inv-stock" required min="0" value="0">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Status</label>
+                    <select id="add-inv-status" required>
+                        <option value="Good">Good</option>
+                        <option value="Low">Low</option>
+                        <option value="Out of Stock">Out of Stock</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary w-100">Add Item</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Visitor Modal -->
+    <div id="add-visitor-modal" class="modal hidden">
+        <div class="modal-content relative" style="max-width: 450px; text-align: left;">
+            <button class="absolute top-4 right-4 text-muted hover-primary" onclick="closeVisitorModal()" style="background:transparent; border:none; cursor:pointer;">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            <h2 class="font-nunito font-bold text-xl mb-4">Pre-Register Guest</h2>
+            
+            <form id="add-visitor-form" onsubmit="submitVisitorForm(event)">
+                <div class="form-group">
+                    <label>Visitor Full Name</label>
+                    <input type="text" id="visitor-name" required placeholder="e.g. Ramesh Kumar">
+                </div>
+                <div class="form-group">
+                    <label>Relationship to Student</label>
+                    <select id="visitor-relation" required>
+                        <option value="" disabled selected>Select relationship...</option>
+                        <option value="Father">Father</option>
+                        <option value="Mother">Mother</option>
+                        <option value="Sibling">Sibling / Family</option>
+                        <option value="Friend">Friend</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Date of Visit</label>
+                    <input type="date" id="visitor-date" required>
+                </div>
+                <button type="submit" class="btn btn-primary w-100 mt-2">Generate Gate Pass</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Supabase Database Config Modal -->
+    <div id="db-config-modal" class="modal hidden">
+        <div class="modal-content relative" style="max-width: 550px; text-align: left;">
+            <button class="absolute top-4 right-4 text-muted hover-primary" onclick="closeDbConfigModal()" style="background:transparent; border:none; cursor:pointer;">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            <h2 class="font-nunito font-bold text-xl mb-2">Connect Supabase Database</h2>
+            <p class="text-sm text-secondary mb-4">Enter your credentials to persist complaints, users, visitors, outpasses, cleaning requests, notices, and inventory to your Supabase Cloud Database.</p>
+            
+            <form id="db-config-form" onsubmit="saveDbConfig(event)">
+                <div class="form-group">
+                    <label>Supabase Project URL</label>
+                    <input type="url" id="db-url" placeholder="https://your-project.supabase.co" required>
+                </div>
+                <div class="form-group">
+                    <label>Supabase Anon Key</label>
+                    <input type="password" id="db-key" placeholder="your-anon-key" required>
+                </div>
+                <div class="flex gap-3 justify-end mb-4">
+                    <button type="button" class="btn btn-outline" onclick="closeDbConfigModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Connect & Sync</button>
+                </div>
+            </form>
+            
+            <div class="mt-4 pt-4 border-t">
+                <h3 class="font-bold text-sm mb-2">SQL Setup Code</h3>
+                <p class="text-xs text-secondary mb-2">Run this SQL schema in your Supabase SQL Editor to create the necessary tables:</p>
+                <textarea class="w-100 text-xs bg-gray-50 p-2 rounded" style="font-family: monospace; height: 120px; resize: vertical;" readonly onclick="this.select(); document.execCommand('copy'); showToast('SQL copied to clipboard!', 'success');">
+-- Create Tables for HostelCare
+CREATE TABLE IF NOT EXISTS users (
+  id TEXT PRIMARY KEY,
+  "loginId" TEXT UNIQUE NOT NULL,
+  name TEXT NOT NULL,
+  email TEXT UNIQUE,
+  password TEXT,
+  institution TEXT,
+  role TEXT,
+  room TEXT,
+  block TEXT
+);
+
+CREATE TABLE IF NOT EXISTS complaints (
+  id TEXT PRIMARY KEY,
+  "userId" TEXT,
+  "userName" TEXT,
+  room TEXT,
+  category TEXT,
+  "subCategory" TEXT,
+  urgency TEXT,
+  description TEXT,
+  "timePref" TEXT,
+  status TEXT,
+  timestamp BIGINT,
+  "assignedTo" TEXT,
+  comment TEXT,
+  rating INT
+);
+
+CREATE TABLE IF NOT EXISTS outpasses (
+  id TEXT PRIMARY KEY,
+  "userId" TEXT,
+  "userName" TEXT,
+  start TEXT,
+  "end" TEXT,
+  reason TEXT,
+  status TEXT,
+  timestamp BIGINT
+);
+
+CREATE TABLE IF NOT EXISTS cleanings (
+  id TEXT PRIMARY KEY,
+  "userId" TEXT,
+  "userName" TEXT,
+  room TEXT,
+  date TEXT,
+  time TEXT,
+  notes TEXT,
+  status TEXT,
+  timestamp BIGINT
+);
+
+CREATE TABLE IF NOT EXISTS visitors (
+  id TEXT PRIMARY KEY,
+  "userId" TEXT,
+  name TEXT NOT NULL,
+  relationship TEXT,
+  date TEXT,
+  status TEXT,
+  timestamp BIGINT
+);
+
+CREATE TABLE IF NOT EXISTS inventory (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  category TEXT,
+  stock INT,
+  status TEXT
+);
+
+CREATE TABLE IF NOT EXISTS notices (
+  id BIGSERIAL PRIMARY KEY,
+  text TEXT NOT NULL,
+  date BIGINT
+);
+                </textarea>
+                <span class="text-xs text-muted mt-1 block">Click inside the box to select & copy.</span>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="script.js"></script>
+</body>
+
+</html>
